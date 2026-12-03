@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tr. Lyne 英文課程｜學費明細管理系統</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--green:#176b50;--green2:#e8f2ed;--ink:#202927;--muted:#707b77;--line:#e5e9e7;--bg:#f4f7f5;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{background:var(--white);border-bottom:1px solid var(--line);padding:18px max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:800;letter-spacing:.3px}.brand small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:4px}
+nav{display:flex;gap:8px;flex-wrap:wrap;background:#f0f3f1;padding:5px;border-radius:12px}
+nav button{border:0;background:transparent;padding:10px 14px;border-radius:9px;color:#52605a;font-weight:700;cursor:pointer}
+nav button.active{background:var(--green);color:white}
+main{max-width:1080px;margin:26px auto;padding:0 18px 50px}.page{display:none}.page.active{display:block}
+h1{font-size:27px;margin:0 0 6px}h2{font-size:20px;margin:0 0 16px}.sub{color:var(--muted);margin:0 0 20px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 3px 14px #243c3010}
+.invoice{max-width:780px;margin:auto;padding:34px 38px;border-radius:20px}.invoice h1{font-size:34px}.course{font-size:22px;color:#6c7471;margin:4px 0 28px}.studentline{font-size:22px;font-weight:700;margin-bottom:22px}
+.rule{height:5px;background:var(--green);margin:0 0 20px}
+table{width:100%;border-collapse:collapse}th{color:#707b77;font-size:16px;text-align:left;padding:10px 8px}td{padding:13px 8px;border-bottom:1px dashed #d9dfdc;font-size:17px}td.num,th.num{text-align:right}
+.summary{margin:22px 0 18px auto;width:min(100%,420px)}.summary div{display:flex;justify-content:space-between;gap:15px;padding:7px 0;font-size:19px}.total{background:var(--green);color:white;border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:22px;margin-top:22px}.total strong{font-size:34px}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:10px;padding:10px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer;font-size:14px}
+button.secondary,.btn.secondary{background:#edf2ef;color:#315446}button.danger{background:#fff0ef;color:#b33b32}button:disabled{opacity:.5;cursor:not-allowed}
+input,select{width:100%;padding:11px 12px;border:1px solid #d7dfda;border-radius:9px;background:#fff;font:inherit;color:var(--ink)}
+label{display:block;font-size:13px;color:#5f6c66;font-weight:700;margin-bottom:6px}.field{margin-bottom:14px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.muted{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:32px}
+.ratebox{display:flex;align-items:center;gap:12px;max-width:440px}.ratebox input{max-width:180px}
+.notice{background:#f1f6f3;border:1px solid #dce9e1;color:#496257;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.6}
+.modal{position:fixed;inset:0;background:#14231dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.show{display:flex}.dialog{background:white;border-radius:16px;padding:24px;width:min(540px,100%);max-height:90vh;overflow:auto}.dialog h2{margin-bottom:20px}
+.small{font-size:12px}.pill{display:inline-block;background:var(--green2);color:var(--green);padding:4px 9px;border-radius:20px;font-size:12px}
+@media(max-width:650px){header{padding:15px}nav{width:100%;overflow:auto}nav button{white-space:nowrap;padding:9px 11px}main{margin:18px auto}.card{padding:17px}.invoice{padding:22px 17px}.invoice h1{font-size:28px}.course{font-size:18px}.studentline{font-size:19px}td{font-size:14px;padding:12px 5px}th{font-size:13px;padding:8px 5px}.summary div{font-size:16px}.total strong{font-size:27px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}}
+@media print{body{background:white}.no-print,header,.page:not(#billing){display:none!important}main{margin:0;padding:0;max-width:none}.page#billing{display:block!important}.invoice{border:0;box-shadow:none;max-width:none;padding:12mm}.card{border:0;box-shadow:none}}
+</style></head>
+<body>
+<header class="no-print">
+ <div class="brand">Tr. Lyne 英文課程<small>學費明細管理系統</small></div>
+ <nav>
+  <button class="active" data-tab="billing">學費明細</button>
+  <button data-tab="students">學生管理</button>
+  <button data-tab="lessons">上課紀錄</button>
+  <button data-tab="settings">收費設定</button>
+ </nav>
+</header>
+<main>
+<section id="billing" class="page active">
+ <div class="toolbar no-print"><div><h1>學費明細</h1><p class="sub">依學生及月份自動彙整上課時數與應繳學費</p></div><div class="actions"><button class="secondary" id="printBtn">列印／另存 PDF</button></div></div>
+ <div class="card invoice">
+  <h1>學費明細</h1><div class="course">Tr. Lyne 英文課程</div>
+  <div class="studentline">學生：<select id="billStudent" style="display:inline-block;width:auto;min-width:150px;max-width:65%;font-size:20px;font-weight:700;border:0;border-bottom:1px solid #ccd6d0;border-radius:0;padding:4px"></select></div>
+  <div class="toolbar no-print" style="justify-content:flex-start"><label style="margin:0">月份　<input type="month" id="billMonth" style="width:auto;display:inline-block"></label></div>
+  <div class="rule"></div>
+  <table><thead><tr><th>上課日期</th><th class="num">小時</th><th class="num">金額</th></tr></thead><tbody id="billRows"></tbody></table>
+  <div class="summary">
+   <div><span>上課時數合計（<span id="lessonCount">0</span> 堂）</span><strong id="totalHours">0 小時</strong></div>
+   <div><span>每小時學費</span><strong id="billRate">NT$ 600</strong></div>
+   <div><span>學費</span><strong id="billAmount">NT$ 0</strong></div>
+  </div>
+  <div class="total"><span>應繳總額</span><strong id="grandTotal">NT$ 0</strong></div>
+ </div>
+</section>
+<section id="students" class="page">
+ <div class="toolbar"><div><h1>學生資料管理</h1><p class="sub">新增、修改及刪除學生基本資料</p></div><button id="addStudent">＋ 新增學生</button></div>
+ <div class="card"><div style="overflow:auto"><table><thead><tr><th>中文姓名</th><th>英文姓名</th><th>性別</th><th>就讀學校</th><th>年班級</th><th>操作</th></tr></thead><tbody id="studentRows"></tbody></table></div><div id="studentEmpty" class="empty">尚未建立學生資料</div></div>
+</section>
+<section id="lessons" class="page">
+ <div class="toolbar"><div><h1>上課紀錄管理</h1><p class="sub">登記每位學生的上課日期及時數</p></div><button id="addLesson">＋ 新增上課紀錄</button></div>
+ <div class="card">
+  <div class="formgrid">
+   <div class="field"><label>學生</label><select id="lessonFilterStudent"></select></div>
+   <div class="field"><label>月份</label><input type="month" id="lessonFilterMonth"></div>
+  </div>
+  <div style="overflow:auto"><table><thead><tr><th>學生</th><th>上課日期</th><th class="num">時數</th><th class="num">金額</th><th>操作</th></tr></thead><tbody id="lessonRows"></tbody></table></div><div id="lessonEmpty" class="empty">目前沒有符合條件的上課紀錄</div>
+ </div>
+</section>
+<section id="settings" class="page">
+ <h1>收費設定</h1><p class="sub">設定英文課程每小時鐘點費</p>
+ <div class="card"><h2>教師鐘點費</h2><div class="ratebox"><div style="flex:1"><label>每小時學費（NT$）</label><input type="number" id="hourlyRate" min="0" step="1"></div><button id="saveRate" style="align-self:end">儲存設定</button></div><p class="muted small">目前系統採用統一鐘點費，修改後會套用至所有上課紀錄的學費計算。</p></div>
+ <div class="card"><h2>Excel 資料管理</h2><p class="muted">可匯入老師收到的 Excel 範本，或將目前資料匯出成 Excel 備份。</p><div class="actions"><label class="btn secondary" for="importFile" style="margin:0;cursor:pointer">匯入 Excel</label><input id="importFile" type="file" accept=".xlsx,.xls" hidden><button id="exportBtn">匯出 Excel 備份</button><button class="secondary" id="downloadTemplate">下載空白範本</button></div><p class="notice" style="margin-top:16px">提醒：資料會自動保存在目前瀏覽器。請定期匯出 Excel 備份；清除瀏覽器資料或更換裝置前，請先備份。匯入 Excel 會以檔案內容取代目前系統資料。</p></div>
+</section>
+</main>
+<div class="modal" id="studentModal"><div class="dialog"><h2 id="studentModalTitle">新增學生</h2><form id="studentForm"><input type="hidden" id="studentId"><div class="formgrid">
+<div class="field"><label>學生姓名（中文）*</label><input id="studentZh" required></div>
+<div class="field"><label>學生姓名（英文）</label><input id="studentEn"></div>
+<div class="field"><label>性別</label><select id="studentGender"><option value="">請選擇</option><option>男</option><option>女</option><option>其他</option></select></div>
+<div class="field"><label>就讀學校</label><input id="studentSchool"></div>
+<div class="field full"><label>年班級</label><input id="studentGrade" placeholder="例如：國一、八年級、Grade 5"></div>
+</div><div class="actions"><button type="submit">儲存</button><button type="button" class="secondary" data-close="studentModal">取消</button></div></form></div></div>
+<div class="modal" id="lessonModal"><div class="dialog"><h2 id="lessonModalTitle">新增上課紀錄</h2><form id="lessonForm"><input type="hidden" id="lessonId">
+<div class="field"><label>學生*</label><select id="lessonStudent" required></select></div>
+<div class="formgrid"><div class="field"><label>上課日期*</label><input type="date" id="lessonDate" required></div><div class="field"><label>上課時數*</label><input type="number" id="lessonHours" min="0.5" step="0.5" required></div></div>
+<div class="actions"><button type="submit">儲存</button><button type="button" class="secondary" data-close="lessonModal">取消</button></div></form></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'NT$ '+Math.round(n||0).toLocaleString('en-US');
+const today=new Date(), ym=d=>d.toISOString().slice(0,7), iso=d=>d.toISOString().slice(0,10);
+let data={students:[],lessons:[],hourlyRate:600};
+function load(){try{const x=JSON.parse(localStorage.getItem('trLyneData'));if(x&&Array.isArray(x.students)&&Array.isArray(x.lessons))data={...data,...x}}catch(e){}}
+function save(){localStorage.setItem('trLyneData',JSON.stringify(data));render()}
+function studentName(id){const s=data.students.find(x=>x.id===id);return s?(s.zh||s.en):'（學生已刪除）'}
+function tabs(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));render()})}
+function fillSelect(el,allLabel){const old=el.value;el.innerHTML=(allLabel?'<option value="">'+allLabel+'</option>':'')+data.students.map(s=>`<option value="${s.id}">${esc(s.zh)}${s.en?' / '+esc(s.en):''}</option>`).join('');if([...el.options].some(o=>o.value===old))el.value=old}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){fillSelect($('billStudent'));fillSelect($('lessonStudent'));fillSelect($('lessonFilterStudent'),'全部學生');$('hourlyRate').value=data.hourlyRate;$('billRate').textContent=money(data.hourlyRate);renderStudents();renderLessons();renderBill()}
+function renderStudents(){$('studentRows').innerHTML=data.students.map(s=>`<tr><td>${esc(s.zh)}</td><td>${esc(s.en)}</td><td>${esc(s.gender)}</td><td>${esc(s.school)}</td><td>${esc(s.grade)}</td><td><div class="actions"><button class="secondary" onclick="editStudent('${s.id}')">編輯</button><button class="danger" onclick="deleteStudent('${s.id}')">刪除</button></div></td></tr>`).join('');$('studentEmpty').style.display=data.students.length?'none':'block'}
+function renderLessons(){let arr=data.lessons.filter(l=>(!$('lessonFilterStudent').value||l.studentId===$('lessonFilterStudent').value)&&(!$('lessonFilterMonth').value||l.date.startsWith($('lessonFilterMonth').value))).sort((a,b)=>a.date.localeCompare(b.date));$('lessonRows').innerHTML=arr.map(l=>`<tr><td>${esc(studentName(l.studentId))}</td><td>${l.date}</td><td class="num">${l.hours}</td><td class="num">${money(l.hours*data.hourlyRate)}</td><td><div class="actions"><button class="secondary" onclick="editLesson('${l.id}')">編輯</button><button class="danger" onclick="deleteLesson('${l.id}')">刪除</button></div></td></tr>`).join('');$('lessonEmpty').style.display=arr.length?'none':'block'}
+function renderBill(){let sid=$('billStudent').value,month=$('billMonth').value;let arr=data.lessons.filter(l=>l.studentId===sid&&l.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));$('billRows').innerHTML=arr.map(l=>{let d=new Date(l.date+'T00:00:00');let date=`${d.getMonth()+1}月${d.getDate()}日（${'日一二三四五六'[d.getDay()]}）`;return `<tr><td>${date}</td><td class="num">${l.hours}</td><td class="num">${money(l.hours*data.hourlyRate)}</td></tr>`}).join('');if(!arr.length)$('billRows').innerHTML='<tr><td colspan="3" class="empty">本月份尚無上課紀錄</td></tr>';let hours=arr.reduce((a,l)=>a+Number(l.hours),0),amount=hours*data.hourlyRate;$('lessonCount').textContent=arr.length;$('totalHours').textContent=hours+' 小時';$('billAmount').textContent=money(amount);$('grandTotal').textContent=money(amount)}
+function modal(id,show){$(id).classList.toggle('show',show)}
+$('addStudent').onclick=()=>{ $('studentForm').reset();$('studentId').value='';$('studentModalTitle').textContent='新增學生';modal('studentModal',true)};
+window.editStudent=id=>{let s=data.students.find(x=>x.id===id);$('studentId').value=id;$('studentZh').value=s.zh;$('studentEn').value=s.en;$('studentGender').value=s.gender;$('studentSchool').value=s.school;$('studentGrade').value=s.grade;$('studentModalTitle').textContent='修改學生資料';modal('studentModal',true)};
+window.deleteStudent=id=>{if(!confirm('確定刪除此學生？該學生的所有上課紀錄也會一併刪除。'))return;data.students=data.students.filter(s=>s.id!==id);data.lessons=data.lessons.filter(l=>l.studentId!==id);save()};
+$('studentForm').onsubmit=e=>{e.preventDefault();let id=$('studentId').value||crypto.randomUUID(),s={id,zh:$('studentZh').value.trim(),en:$('studentEn').value.trim(),gender:$('studentGender').value,school:$('studentSchool').value.trim(),grade:$('studentGrade').value.trim()};let i=data.students.findIndex(x=>x.id===id);if(i<0)data.students.push(s);else data.students[i]=s;modal('studentModal',false);save()};
+$('addLesson').onclick=()=>{if(!data.students.length){alert('請先新增學生資料');return}$('lessonForm').reset();$('lessonId').value='';$('lessonDate').value=iso(today);$('lessonModalTitle').textContent='新增上課紀錄';modal('lessonModal',true)};
+window.editLesson=id=>{let l=data.lessons.find(x=>x.id===id);$('lessonId').value=id;$('lessonStudent').value=l.studentId;$('lessonDate').value=l.date;$('lessonHours').value=l.hours;$('lessonModalTitle').textContent='修改上課紀錄';modal('lessonModal',true)};
+window.deleteLesson=id=>{if(confirm('確定刪除此筆上課紀錄？')){data.lessons=data.lessons.filter(l=>l.id!==id);save()}};
+$('lessonForm').onsubmit=e=>{e.preventDefault();let id=$('lessonId').value||crypto.randomUUID(),l={id,studentId:$('lessonStudent').value,date:$('lessonDate').value,hours:Number($('lessonHours').value)};let i=data.lessons.findIndex(x=>x.id===id);if(i<0)data.lessons.push(l);else data.lessons[i]=l;modal('lessonModal',false);save()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal(b.dataset.close,false));
+$('billStudent').onchange=renderBill;$('billMonth').onchange=renderBill;$('lessonFilterStudent').onchange=renderLessons;$('lessonFilterMonth').onchange=renderLessons;
+$('saveRate').onclick=()=>{let n=Number($('hourlyRate').value);if(!Number.isFinite(n)||n<0){alert('請輸入有效鐘點費');return}data.hourlyRate=n;save();alert('鐘點費已儲存')};
+$('printBtn').onclick=()=>window.print();
+function workbook(){let wb=XLSX.utils.book_new();let st=[['student_id','姓名_中文','姓名_英文','性別','就讀學校','年班級'],...data.students.map(s=>[s.id,s.zh,s.en,s.gender,s.school,s.grade])];let le=[['lesson_id','student_id','上課日期(YYYY-MM-DD)','上課時數'],...data.lessons.map(l=>[l.id,l.studentId,l.date,l.hours])];let se=[['設定項目','數值'],['hourly_rate',data.hourlyRate],['currency','TWD']];XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(st),'Students');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(le),'Lessons');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(se),'Settings');return wb}
+$('exportBtn').onclick=()=>XLSX.writeFile(workbook(),'Tr_Lyne_學費管理資料.xlsx');
+$('downloadTemplate').onclick=()=>{let wb=workbook();XLSX.writeFile(wb,'Tr_Lyne_學費管理_空白範本.xlsx')};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),students=XLSX.utils.sheet_to_json(wb.Sheets.Students,{defval:''}),lessons=XLSX.utils.sheet_to_json(wb.Sheets.Lessons,{defval:''}),settings=XLSX.utils.sheet_to_json(wb.Sheets.Settings,{header:1,defval:''});if(!wb.Sheets.Students||!wb.Sheets.Lessons||!wb.Sheets.Settings)throw Error('Excel 必須包含 Students、Lessons、Settings 三個工作表');let rate=settings.find(r=>r[0]==='hourly_rate');let next={students:students.map(s=>({id:String(s.student_id||crypto.randomUUID()),zh:String(s['姓名_中文']||''),en:String(s['姓名_英文']||''),gender:String(s['性別']||''),school:String(s['就讀學校']||''),grade:String(s['年班級']||'')})),lessons:lessons.map(l=>({id:String(l.lesson_id||crypto.randomUUID()),studentId:String(l.student_id),date:String(l['上課日期(YYYY-MM-DD)']).slice(0,10),hours:Number(l['上課時數'])})).filter(l=>l.studentId&&l.date&&l.hours>0),hourlyRate:Number(rate?.[1]||600)};if(!confirm(`即將匯入 ${next.students.length} 位學生、${next.lessons.length} 筆上課紀錄，並取代目前資料。確定繼續？`))return;data=next;save();alert('Excel 匯入完成！')}catch(err){alert('匯入失敗：'+err.message)}finally{e.target.value=''}};
+$('billMonth').value=ym(today);$('lessonFilterMonth').value=ym(today);load();tabs();render();
+</script></body></html>
